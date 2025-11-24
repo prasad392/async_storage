@@ -19,6 +19,18 @@ const Settings = () => {
                 <Ionicons name='arrow-forward' size={32}/>
             </TouchableOpacity>
         </View>
+        <View style={styles.darkBox}>
+            <Text style={{fontSize:22}}> Inputs </Text>
+            <TouchableOpacity
+            onPress={()=>{
+                router.push({
+                    pathname: '/(tabs)/settings/animatedinput',
+                })
+            }}
+            >
+                <Ionicons name='arrow-forward' size={32}/>
+            </TouchableOpacity>
+        </View>
     </View>
   )
 }

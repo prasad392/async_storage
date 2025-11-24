@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Platform, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { Animated, Platform, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 type taskItem ={
@@ -12,6 +12,18 @@ export default function Index() {
     name: '',
     age: '',
   })
+  const [focused,setFocused] = useState(false);
+  const [newfocus,setNewfocus] = useState(false);
+  const anim = useRef(new Animated.Value(0)).current;
+
+  useEffect(()=>{
+    Animated.timing(anim,{
+      toValue: focused || newfocus ? 1 : 0,
+      duration: 200,
+      useNativeDriver:false,
+    }).start()
+  },[focused,newfocus])
+
   const handleSave = async()=>{
     const existing = await AsyncStorage.getItem('mytasks')
     const mytasks = existing ? JSON.parse(existing) : [];
@@ -23,23 +35,47 @@ export default function Index() {
   return (
     <View style={styles.container}>
       <StatusBar barStyle={'dark-content'}/>
-      <View style={styles.addBox}>
-        <TextInput
-        style={styles.input}
-        value={task.name}
-        onChangeText={(txt)=>setTask(prev=>({...prev,name: txt}))}
-        placeholder="name"
-        />
+      <View style={styles.inputBox}>
+          <Animated.Text
+          style={{
+            position:'absolute',
+            left:45,
+            top: anim.interpolate({inputRange: [0,1],outputRange:[40,8]}),
+            color:'#fff',
+            backgroundColor:'#3e3e3e',
+            zIndex:1000,
+            fontSize: anim.interpolate({inputRange: [0,1] , outputRange:[18,16]})
+          }}
+          >Name</Animated.Text>
+         <TextInput
+          style={styles.input}
+          value={task.name}
+          onChangeText={(txt)=>setTask(prev=>({...prev,name: txt}))}
+          onFocus={()=>setNewfocus(true)}
+          onBlur={()=>setFocused(false)}
+          placeholder=""
+          />
+      </View>
+      <View style={styles.inputBox}>
+        <Animated.Text
+        style={{
+          position:'absolute',
+          left:45,
+          top: anim.interpolate({inputRange: [0,1], outputRange: [40,8]})
+        }}
+        > Age </Animated.Text>
         <TextInput
         style={styles.input}
         value={task.age}
         onChangeText={(txt)=>setTask(prev=>({...prev,age:txt}))}
-        placeholder="age"
+        placeholder=""
+        onFocus={()=>setFocused(true)}
+        onBlur={()=>setFocused(false)}
         />
-        <TouchableOpacity style={styles.saveBox} onPress={handleSave}>
+      </View>
+      <TouchableOpacity style={styles.saveBox} onPress={handleSave}>
           <Text style={{color:'#000',fontSize:22,fontWeight:600}}> save </Text>
         </TouchableOpacity>
-      </View>
     </View>
   );
 }
@@ -55,6 +91,13 @@ const styles = StyleSheet.create({
     marginHorizontal:'auto',
     marginVertical:20,
     borderRadius:12
+  },
+  inputBox:{
+    backgroundColor:'#3e3e3e',
+    height:100,
+    width:'90%',
+    marginHorizontal:'auto',
+    marginVertical:20
   },
   input:{
     borderWidth:1,

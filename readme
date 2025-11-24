@@ -1,0 +1,12 @@
+{products.map((id) => (
+        <Button
+          key={id}
+          title={`View Product ${id}`}
+          onPress={() =>
+            router.push({
+              pathname: '/(tabs)/products/[id]',
+              params: { id: String(id) }
+            })
+          }
+        />
+      ))}
